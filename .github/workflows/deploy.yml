@@ -1,0 +1,67 @@
+name: CI/CD - API de Tareas en Azure
+
+# Se ejecuta en cada push a main, o a mano desde la pestaña Actions
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# El token del workflow solo puede leer el código
+permissions:
+  contents: read
+
+# Datos que no son secretos
+env:
+  ACR_LOGIN_SERVER: acrapitareas523941.azurecr.io
+  IMAGE_NAME: api-tareas
+  AZURE_WEBAPP_NAME: app-api-tareas-523941
+
+jobs:
+  # CI: instalar dependencias y correr las pruebas
+  pruebas:
+    name: Pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar pruebas
+        run: npm test
+
+  # CD: construir la imagen, subirla al ACR y desplegarla en la Web App
+  build-y-deploy:
+    name: Build y despliegue
+    needs: pruebas # solo corre si las pruebas pasaron
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Iniciar sesión en ACR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.ACR_LOGIN_SERVER }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      # La etiqueta es el SHA del commit: cada push genera una versión única
+      - name: Construir y subir la imagen
+        run: |
+          docker build -t $ACR_LOGIN_SERVER/$IMAGE_NAME:${{ github.sha }} .
+          docker push $ACR_LOGIN_SERVER/$IMAGE_NAME:${{ github.sha }}
+
+      - name: Desplegar en Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          images: ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ github.sha }}

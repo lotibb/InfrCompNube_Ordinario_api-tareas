@@ -1,6 +1,6 @@
 {
   "name": "api-tareas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "API REST sencilla de tareas para el proyecto de despliegue automático en Azure con Docker y CI/CD",
   "main": "src/index.js",
   "scripts": {

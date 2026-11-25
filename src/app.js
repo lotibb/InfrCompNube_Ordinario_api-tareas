@@ -12,7 +12,7 @@ app.get('/', (req, res) => {
     nombre: 'API de Tareas',
     mensaje: 'Bienvenido a la API de Tareas',
     version,
-    endpoints: ['/health', '/api/tareas'],
+    endpoints: ['/health', '/api/tareas', '/api/tareas/resumen'],
   });
 });
 

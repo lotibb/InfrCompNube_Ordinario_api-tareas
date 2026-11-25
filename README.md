@@ -22,6 +22,7 @@ El puerto se configura con la variable de entorno `PORT` (por defecto `3000`).
 | GET    | `/`                | Información y versión de la API     |
 | GET    | `/health`          | Estado del servicio                 |
 | GET    | `/api/tareas`      | Lista todas las tareas              |
+| GET    | `/api/tareas/resumen` | Total de tareas, completadas y pendientes |
 | GET    | `/api/tareas/:id`  | Obtiene una tarea                   |
 | POST   | `/api/tareas`      | Crea una tarea                      |
 | PUT    | `/api/tareas/:id`  | Actualiza el título o el estado     |

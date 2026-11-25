@@ -42,6 +42,14 @@ test('GET /api/tareas lista las tareas iniciales', async () => {
   assert.equal((await res.json()).length, 3);
 });
 
+test('GET /api/tareas/resumen cuenta las tareas', async () => {
+  const res = await fetch(`${base}/api/tareas/resumen`);
+  assert.equal(res.status, 200);
+  const resumen = await res.json();
+  assert.equal(resumen.total, 3);
+  assert.equal(resumen.completadas + resumen.pendientes, resumen.total);
+});
+
 test('POST /api/tareas crea una tarea', async () => {
   const res = await fetch(`${base}/api/tareas`, json('POST', { titulo: 'Probar en Postman' }));
   assert.equal(res.status, 201);

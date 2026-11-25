@@ -28,6 +28,17 @@ router.get('/', (req, res) => {
   res.json(tareas);
 });
 
+// GET /api/tareas/resumen -> cuántas tareas hay, completadas y pendientes
+// Va antes de "/:id" para que "resumen" no se interprete como un id
+router.get('/resumen', (req, res) => {
+  const completadas = tareas.filter((t) => t.completada).length;
+  res.json({
+    total: tareas.length,
+    completadas,
+    pendientes: tareas.length - completadas,
+  });
+});
+
 // GET /api/tareas/:id -> obtiene una tarea
 router.get('/:id', (req, res) => {
   const tarea = buscarTarea(req, res);
